@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardCurt Pro</title>
+
+<style>
+:root {
+  --bg:#0b1020;
+  --panel:#151d32;
+  --panel2:#1d2942;
+  --text:#f4f7ff;
+  --muted:#9eabc4;
+  --accent:#6c8cff;
+  --border:#2c3955;
+  --green:#31c48d;
+  --red:#ff647c;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header {
+  padding:18px 22px;
+  background:#111a2d;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.logo {
+  font-size:23px;
+  font-weight:bold;
+}
+
+.logo span { color:var(--accent); }
+
+.status {
+  color:var(--green);
+  font-size:12px;
+}
+
+.container {
+  max-width:1450px;
+  margin:auto;
+  padding:18px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:320px 1fr;
+  gap:18px;
+}
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:17px;
+  margin-bottom:16px;
+}
+
+h3 {
+  margin:0 0 14px;
+  font-size:16px;
+}
+
+label {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin:12px 0 6px;
+}
+
+input,select,button {
+  font:inherit;
+}
+
+input,select {
+  width:100%;
+  padding:11px;
+  border-radius:8px;
+  background:#0c1427;
+  color:white;
+  border:1px solid var(--border);
+  outline:none;
+}
+
+input:focus,select:focus {
+  border-color:var(--accent);
+}
+
+button {
+  border:0;
+  border-radius:8px;
+  padding:11px 14px;
+  background:var(--accent);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover { filter:brightness(1.12); }
+
+button.secondary {
+  background:var(--panel2);
+  border:1px solid var(--border);
+}
+
+button.danger { background:#9e3048; }
+button.success { background:#168b65; }
+
+.row {
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.row > * { flex:1; }
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:12px;
+}
+
+.actions button { flex:1; }
+
+.workspace {
+  min-width:0;
+}
+
+.preview {
+  background:#202a40;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  min-height:480px;
+}
+
+.preview-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.image-area {
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:330px;
+  overflow:auto;
+  background:#111827;
+  border:1px dashed #52617d;
+  border-radius:10px;
+  padding:15px;
+}
+
+#sourceImage {
+  max-width:100%;
+  max-height:520px;
+  display:none;
+  user-select:none;
+}
+
+#cropBox {
+  position:absolute;
+  display:none;
+  border:2px solid #68a0ff;
+  background:#6c8cff22;
+  cursor:move;
+  touch-action:none;
+}
+
+.handle {
+  width:13px;
+  height:13px;
+  background:white;
+  border:2px solid var(--accent);
+  border-radius:50%;
+  position:absolute;
+}
+
+.handle.tl { left:-7px;top:-7px; }
+.handle.tr { right:-7px;top:-7px; }
+.handle.bl { left:-7px;bottom:-7px; }
+.handle.br { right:-7px;bottom:-7px; }
+
+.empty {
+  text-align:center;
+  color:var(--muted);
+  line-height:1.8;
+}
+
+.file-list {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:10px;
+  overflow-wrap:anywhere;
+}
+
+.page-preview {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+  margin-top:18px;
+}
+
+.paper {
+  background:white;
+  color:#111;
+  padding:12px;
+  min-height:280px;
+  box-shadow:0 4px 18px #0005;
+  overflow:hidden;
+}
+
+.paper-inner {
+  display:flex;
+  flex-wrap:wrap;
+  align-content:flex-start;
+  gap:5px;
+}
+
+.paper-card {
+  object-fit:contain;
+  border:1px solid #ddd;
+}
+
+.modal {
+  position:fixed;
+  inset:0;
+  background:#000b;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+  z-index:100;
+}
+
+.modal-box {
+  width:min(560px,100%);
+  max-height:90vh;
+  overflow:auto;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:20px;
+}
+
+.modal-box h2 { margin-top:0; }
+
+.note {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+
+@media(max-width:850px) {
+  .grid { grid-template-columns:1fr; }
+  .preview { min-height:350px; }
+}
+
+@media print {
+  body { background:white!important; }
+  header,.sidebar,.no-print,.modal { display:none!important; }
+  .container { padding:0;margin:0;max-width:none; }
+  .grid { display:block; }
+  .preview { display:none!important; }
+  #printOutput { display:block!important; }
+  .print-page {
+    page-break-after:always;
+    break-after:page;
+    background:white;
+    overflow:hidden;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">CardCurt <span>Pro</span></div>
+  <div class="status">● Workspace Ready</div>
+</header>
+
+<div class="container">
+<div class="grid">
+
+<aside class="sidebar">
+
+  <section class="panel">
+    <h3>📁 Import Files</h3>
+
+    <label>Choose Photo</label>
+    <input type="file" id="photoInput"
+      accept="image/jpeg,image/png,image/webp">
+<label>Choose ID Card Back</label>
+<input type="file" id="backInput"
+  accept="image/jpeg,image/png,image/webp">
+
+<div id="backPreviewBox"
+  style="display:none;margin-top:10px;padding:10px;
+  background:#0c1427;border:1px solid #2c3955;border-radius:8px">
+
+  <div style="font-size:12px;color:#9eabc4;margin-bottom:8px">
+    Back Side Preview
+  </div>
+
+  <img id="backPreview"
+    style="max-width:100%;max-height:130px;object-fit:contain">
+
+  <div id="backFileInfo"
+    style="font-size:12px;color:#9eabc4;margin-top:6px">
+  </div>
+</div>
+    <label>Choose PDF</label>
+    <input type="file" id="pdfInput"
+      accept="application/pdf">
+
+    <div class="file-list" id="fileInfo">
+      No file selected
+    </div>
+
+    <div class="actions">
+      <button class="secondary" id="removeFile">Remove File</button>
+      <button class="secondary" id="resetAll">Reset All</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>✂️ Photo Editing</h3>
+
+    <div class="actions">
+      <button id="autoCrop">Auto Crop</button>
+      <button class="secondary" id="fullImage">Full Image</button>
+    </div>
+
+    <label>Crop Ratio</label>
+    <select id="cropRatio">
+      <option value="free">Free</option>
+      <option value="1:1">1:1 Square</option>
+      <option value="3:2">3:2</option>
+      <option value="4:3">4:3</option>
+      <option value="5:4">5:4</option>
+      <option value="16:9">16:9</option>
+      <option value="custom">Custom Card Size</option>
+    </select>
+
+    <div class="actions">
+      <button class="secondary" id="rotateLeft">↶ Rotate</button>
+      <button class="secondary" id="rotateRight">↷ Rotate</button>
+    </div>
+
+    <div class="actions">
+      <button class="secondary" id="flipH">↔ Flip H</button>
+      <button class="secondary" id="flipV">↕ Flip V</button>
+    </div>
+
+    <button class="success" id="downloadCrop"
+      style="width:100%;margin-top:12px">
+      Download Cropped PNG
+    </button>
+  </section>
+
+  <section class="panel">
+    <h3>🪪 Card Settings</h3>
+
+    <div class="row">
+      <div>
+        <label>Width (mm)</label>
+        <input type="number" id="cardWidth" value="35" min="1">
+      </div>
+      <div>
+        <label>Height (mm)</label>
+        <input type="number" id="cardHeight" value="45" min="1">
+      </div>
+    </div>
+
+    <label>Number of Copies</label>
+    <input type="number" id="copies" value="8" min="1" max="500">
+
+    <label>Paper Size</label>
+    <select id="paperSize">
+      <option value="A4">A4</option>
+      <option value="A3">A3</option>
+      <option value="A5">A5</option>
+      <option value="A6">A6</option>
+      <option value="Letter">Letter</option>
+      <option value="Legal">Legal</option>
+      <option value="Custom">Custom</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>Custom Width (mm)</label>
+        <input type="number" id="customWidth" value="210">
+      </div>
+      <div>
+        <label>Custom Height (mm)</label>
+        <input type="number" id="customHeight" value="297">
+      </div>
+    </div>
+
+    <label>Orientation</label>
+    <select id="orientation">
+      <option value="portrait">Portrait</option>
+      <option value="landscape">Landscape</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>Margin (mm)</label>
+        <input type="number" id="margin" value="5" min="0">
+      </div>
+      <div>
+        <label>Gap (mm)</label>
+        <input type="number" id="gap" value="3" min="0">
+      </div>
+    </div>
+
+    <button id="makePreview" style="width:100%;margin-top:14px">
+      Generate Print Preview
+    </button>
+  </section>
+
+</aside>
+
+<main class="workspace">
+
+  <section class="preview">
+    <div class="preview-title">
+      <h3>🖼️ Editing Workspace</h3>
+      <span class="note">CardCurt Pro</span>
+    </div>
+
+    <div class="image-area" id="imageArea">
+      <div class="empty" id="emptyMessage">
+        <div style="font-size:45px">📷</div>
+        Select a photo to start editing
+      </div>
+
+      <img id="sourceImage" alt="Selected photo">
+
+      <div id="cropBox">
+        <span class="handle tl" data-handle="tl"></span>
+        <span class="handle tr" data-handle="tr"></span>
+        <span class="handle bl" data-handle="bl"></span>
+        <span class="handle br" data-handle="br"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:18px">
+    <h3>📄 Print Preview</h3>
+    <div class="note" id="previewInfo">
+      Generate preview to see card placement and pages.
+    </div>
+    <div class="page-preview" id="pagePreview"></div>
+
+    <div class="actions no-print">
+      <button id="openPrintSettings" class="success">
+        Print Settings
+      </button>
+    </div>
+  </section>
+
+</main>
+</div>
+</div>
+
+<div id="printOutput" style="display:none"></div>
+
+<!-- Print Settings Modal will be added in Part 2 -->
+
+<!-- JavaScript continues in Part 2 --><!-- ============================= -->
+<!-- CARD CURT PRO - PART 2 -->
+<!-- JAVASCRIPT: FILES & PHOTO EDITING -->
+<!-- ============================= -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let originalImage = null;
+let currentImage = null;
+let imageURL = null;
+let backImage = null;
+let backImageURL = null;
+let backFileName = "";
+let currentFileName = "";
+let crop = {x:0.08,y:0.08,w:0.84,h:0.84};
+let rotation = 0;
+let flipX = 1;
+let flipY = 1;
+let activePDF = null;
+let pdfPages = [];
+let selectedPDFPages = [];
+let cropDragging = false;
+let cropResizing = false;
+let dragHandle = "";
+let dragStart = null;
+
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+
+function showMessage(message) {
+  alert(message);
+}
+
+function setFileInfo(message) {
+  $("fileInfo").textContent = message;
+}
+
+function updateCropBox() {
+  if (!$("sourceImage").naturalWidth) return;
+
+  const img = $("sourceImage");
+  const box = $("cropBox");
+  const area = $("imageArea");
+
+  const imageRect = img.getBoundingClientRect();
+  const areaRect = area.getBoundingClientRect();
+
+  box.style.left = (imageRect.left - areaRect.left +
+    crop.x * imageRect.width) + "px";
+
+  box.style.top = (imageRect.top - areaRect.top +
+    crop.y * imageRect.height) + "px";
+
+  box.style.width = (crop.w * imageRect.width) + "px";
+  box.style.height = (crop.h * imageRect.height) + "px";
+  box.style.display = "block";
+}
+
+function showImage(src, name) {
+  const img = new Image();
+
+  img.onload = () => {
+    originalImage = img;
+    currentImage = img;
+    rotation = 0;
+    flipX = 1;
+    flipY = 1;
+    crop = {x:0.08,y:0.08,w:0.84,h:0.84};
+
+    $("sourceImage").src = src;
+    $("sourceImage").style.display = "block";
+    $("emptyMessage").style.display = "none";
+
+    currentFileName = name;
+    setFileInfo("Photo: " + name);
+    $("cropBox").style.display = "block";
+
+    setTimeout(updateCropBox, 100);
+  };
+
+  img.onerror = () => showMessage("Photo load nahi ho payi.");
+  img.src = src;
+}
+
+$("photoInput").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    showMessage("Please select a valid image.");
+    return;
+  }
+
+  if (imageURL) URL.revokeObjectURL(imageURL);
+
+  imageURL = URL.createObjectURL(file);
+  activePDF = null;
+  pdfPages = [];
+  selectedPDFPages = [];
+
+  $("pdfInput").value = "";
+  showImage(imageURL, file.name);
+});
+$("backInput").addEventListener("change", event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    showMessage("Valid Back photo select karo.");
+    return;
+  }
+
+  if (backImageURL) {
+    URL.revokeObjectURL(backImageURL);
+  }
+
+  backImageURL = URL.createObjectURL(file);
+  backFileName = file.name;
+
+  const img = new Image();
+
+  img.onload = () => {
+    backImage = img;
+
+    $("backPreview").src = backImageURL;
+    $("backPreviewBox").style.display = "block";
+    $("backFileInfo").textContent = "Back: " + file.name;
+
+    showMessage("ID Card Back photo successfully loaded!");
+  };
+
+  img.onerror = () => {
+    showMessage("Back photo load nahi ho payi.");
+  };
+
+  img.src = backImageURL;
+});
+$("pdfInput").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.includes("pdf")) {
+    showMessage("Please select a PDF file.");
+    return;
+  }
+
+  try {
+    if (!window.pdfjsLib) {
+      showMessage("PDF library load nahi hui. Internet check karo.");
+      return;
+    }
+
+    const buffer = await file.arrayBuffer();
+    activePDF = await pdfjsLib.getDocument({
+      data: new Uint8Array(buffer)
+    }).promise;
+
+    pdfPages = [];
+    selectedPDFPages = [];
+
+    $("photoInput").value = "";
+    $("sourceImage").style.display = "none";
+    $("cropBox").style.display = "none";
+    $("emptyMessage").style.display = "block";
+
+    currentFileName = file.name;
+
+    for (let i = 1; i <= activePDF.numPages; i++) {
+      const page = await activePDF.getPage(i);
+      const viewport = page.getViewport({scale:2});
+
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      await page.render({
+        canvasContext: canvas.getContext("2d"),
+        viewport
+      }).promise;
+
+      const image = new Image();
+      image.src = canvas.toDataURL("image/png");
+
+      await new Promise(resolve => {
+        image.onload = resolve;
+      });
+
+      pdfPages.push({
+        pageNumber:i,
+        image:image
+      });
+
+      selectedPDFPages.push(i);
+    }
+
+    setFileInfo("PDF: " + file.name +
+      " | " + activePDF.numPages + " pages");
+
+    showPDFPageSelector();
+    showMessage("PDF successfully loaded!");
+
+  } catch (error) {
+    console.error(error);
+    showMessage("PDF open nahi ho payi.");
+  }
+});
+
+function showPDFPageSelector() {
+  let old = $("pdfPageSelector");
+  if (old) old.remove();
+
+  if (!activePDF) return;
+
+  const panel = document.createElement("section");
+  panel.className = "panel";
+  panel.id = "pdfPageSelector";
+
+  let html = `
+    <h3>📑 Select PDF Pages</h3>
+    <div class="actions">
+      <button class="secondary" id="selectAllPDF">Select All</button>
+      <button class="secondary" id="clearAllPDF">Clear All</button>
+    </div>
+  `;
+
+  pdfPages.forEach(page => {
+    html += `
+      <label style="display:flex;align-items:center;gap:10px">
+        <input type="checkbox"
+          class="pdfPageCheck"
+          value="${page.pageNumber}"
+          checked
+          style="width:auto">
+        Page ${page.pageNumber}
+      </label>
+    `;
+  });
+
+  html += `
+    <button id="applyPDFPages" style="width:100%;margin-top:12px">
+      Apply Selected Pages
+    </button>
+  `;
+
+  panel.innerHTML = html;
+  document.querySelector(".sidebar").appendChild(panel);
+
+  $("selectAllPDF").onclick = () => {
+    document.querySelectorAll(".pdfPageCheck")
+      .forEach(check => check.checked = true);
+  };
+
+  $("clearAllPDF").onclick = () => {
+    document.querySelectorAll(".pdfPageCheck")
+      .forEach(check => check.checked = false);
+  };
+
+  $("applyPDFPages").onclick = () => {
+    selectedPDFPages = Array.from(
+      document.querySelectorAll(".pdfPageCheck:checked")
+    ).map(check => Number(check.value));
+
+    if (!selectedPDFPages.length) {
+      showMessage("Kam se kam ek PDF page select karo.");
+      return;
+    }
+
+    const first = pdfPages.find(
+      p => p.pageNumber === selectedPDFPages[0]
+    );
+
+    showImage(first.image.src,
+      currentFileName + " - Page " + first.pageNumber);
+
+    setFileInfo(
+      "PDF: " + currentFileName +
+      " | Selected pages: " + selectedPDFPages.length
+    );
+  };
+}
+
+$("removeFile").onclick = () => {
+if (imageURL) {
+  URL.revokeObjectURL(imageURL);
+}
+
+if (backImageURL) {
+  URL.revokeObjectURL(backImageURL);
+}
+
+  backImageURL = null;
+  backImage = null;
+  backFileName = "";
+
+  $("backInput").value = "";
+  $("backPreview").removeAttribute("src");
+  $("backPreviewBox").style.display = "none";
+  $("backFileInfo").textContent = "";
+
+  imageURL = null;
+  originalImage = null;
+  currentImage = null;
+  activePDF = null;
+  pdfPages = [];
+  selectedPDFPages = [];
+  rotation = 0;
+  flipX = 1;
+  flipY = 1;
+
+  $("photoInput").value = "";
+  $("pdfInput").value = "";
+  $("sourceImage").removeAttribute("src");
+  $("sourceImage").style.display = "none";
+  $("cropBox").style.display = "none";
+  $("emptyMessage").style.display = "block";
+
+  const selector = $("pdfPageSelector");
+  if (selector) selector.remove();
+
+  setFileInfo("No file selected");
+};
+
+function resetCrop() {
+  crop = {x:0,y:0,w:1,h:1};
+  updateCropBox();
+}
+
+$("fullImage").onclick = resetCrop;
+
+$("autoCrop").onclick = () => {
+  if (!originalImage) {
+    showMessage("Pehle photo upload karo.");
+    return;
+  }
+
+  // Generic inset estimate; actual card-edge detection nahi hai.
+  crop = {x:0.08,y:0.08,w:0.84,h:0.84};
+  updateCropBox();
+
+  showMessage("Approximate crop apply hua. Zaroorat ho to manually adjust karo.");
+};
+
+function setCropRatio(ratio) {
+  if (!originalImage) return;
+
+  if (ratio === "free") return;
+
+  let target;
+
+  if (ratio === "custom") {
+    target = Number($("cardWidth").value) /
+             Number($("cardHeight").value);
+  } else {
+    const parts = ratio.split(":").map(Number);
+    target = parts[0] / parts[1];
+  }
+
+  const imageRatio =
+    $("sourceImage").clientWidth /
+    $("sourceImage").clientHeight;
+
+  let w = crop.w;
+  let h = crop.h;
+
+  if (w * imageRatio / h > target) {
+    w = h * target / imageRatio;
+  } else {
+    h = w * imageRatio / target;
+  }
+
+  crop.w = Math.min(w,1);
+  crop.h = Math.min(h,1);
+  crop.x = (1-crop.w)/2;
+  crop.y = (1-crop.h)/2;
+
+  updateCropBox();
+}
+
+$("cropRatio").onchange = event => {
+  setCropRatio(event.target.value);
+};
+
+function transformImage(type) {
+  if (!originalImage) {
+    showMessage("Pehle photo upload karo.");
+    return;
+  }
+
+  if (type === "left") rotation -= 90;
+  if (type === "right") rotation += 90;
+  if (type === "h") flipX *= -1;
+  if (type === "v") flipY *= -1;
+
+  const radians = rotation * Math.PI / 180;
+  const sin = Math.abs(Math.sin(radians));
+  const cos = Math.abs(Math.cos(radians));
+
+  const w = originalImage.naturalWidth;
+  const h = originalImage.naturalHeight;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(w*cos+h*sin);
+  canvas.height = Math.round(h*cos+w*sin);
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.translate(canvas.width/2,canvas.height/2);
+  ctx.rotate(radians);
+  ctx.scale(flipX,flipY);
+  ctx.drawImage(originalImage,-w/2,-h/2,w,h);
+
+  const transformed = new Image();
+
+  transformed.onload = () => {
+    currentImage = transformed;
+    $("sourceImage").src = transformed.src;
+    rotation = 0;
+    flipX = 1;
+    flipY = 1;
+    crop = {x:0,y:0,w:1,h:1};
+    setTimeout(updateCropBox,100);
+  };
+
+  transformed.src = canvas.toDataURL("image/png");
+}
+
+$("rotateLeft").onclick = () => transformImage("left");
+$("rotateRight").onclick = () => transformImage("right");
+$("flipH").onclick = () => transformImage("h");
+$("flipV").onclick = () => transformImage("v");
+
+function getCropCanvas() {
+  if (!currentImage) {
+    showMessage("Pehle photo upload karo.");
+    return null;
+  }
+
+  const sx = Math.round(crop.x * currentImage.naturalWidth);
+  const sy = Math.round(crop.y * currentImage.naturalHeight);
+
+  const sw = Math.round(crop.w * currentImage.naturalWidth);
+  const sh = Math.round(crop.h * currentImage.naturalHeight);
+
+  if (sw < 1 || sh < 1) return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = sw;
+  canvas.height = sh;
+
+  canvas.getContext("2d").drawImage(
+    currentImage,
+    sx,sy,sw,sh,
+    0,0,sw,sh
+  );
+
+  return canvas;
+}
+
+$("downloadCrop").onclick = () => {
+  const canvas = getCropCanvas();
+  if (!canvas) return;
+
+  const link = document.createElement("a");
+  link.download = "CardCurt-Cropped.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+};
+
+// Crop box movement and resizing
+$("cropBox").addEventListener("pointerdown", event => {
+  if (!currentImage) return;
+
+  event.preventDefault();
+
+  const handle = event.target.dataset.handle;
+
+  cropDragging = !handle;
+  cropResizing = !!handle;
+  dragHandle = handle || "";
+
+  dragStart = {
+    x:event.clientX,
+    y:event.clientY,
+    crop:{...crop}
+  };
+
+  $("cropBox").setPointerCapture(event.pointerId);
+});
+
+$("cropBox").addEventListener("pointermove", event => {
+  if (!dragStart) return;
+
+  const imgRect = $("sourceImage").getBoundingClientRect();
+
+  const dx = (event.clientX-dragStart.x)/imgRect.width;
+  const dy = (event.clientY-dragStart.y)/imgRect.height;
+
+  const start = dragStart.crop;
+
+  if (cropDragging) {
+    crop.x = Math.max(0,Math.min(1-start.w,start.x+dx));
+    crop.y = Math.max(0,Math.min(1-start.h,start.y+dy));
+  }
+
+  if (cropResizing) {
+    let right = start.x+start.w;
+    let bottom = start.y+start.h;
+
+    if (dragHandle.includes("r")) {
+      right = Math.max(start.x+0.05,Math.min(1,right+dx));
+    }
+
+    if (dragHandle.includes("l")) {
+      crop.x = Math.max(0,Math.min(right-0.05,start.x+dx));
+    }
+
+    if (dragHandle.includes("b")) {
+      bottom = Math.max(start.y+0.05,Math.min(1,bottom+dy));
+    }
+
+    if (dragHandle.includes("t")) {
+      crop.y = Math.max(0,Math.min(bottom-0.05,start.y+dy));
+    }
+
+    crop.w = right-crop.x;
+    crop.h = bottom-crop.y;
+  }
+
+  updateCropBox();
+});
+
+$("cropBox").addEventListener("pointerup", () => {
+  dragStart = null;
+  cropDragging = false;
+  cropResizing = false;
+});
+
+$("cropBox").addEventListener("pointercancel", () => {
+  dragStart = null;
+  cropDragging = false;
+  cropResizing = false;
+});
+
+window.addEventListener("resize",updateCropBox);
+
+$("resetAll").onclick = () => {
+  $("removeFile").click();
+
+  $("cardWidth").value = 35;
+  $("cardHeight").value = 45;
+  $("copies").value = 8;
+  $("paperSize").value = "A4";
+  $("orientation").value = "portrait";
+  $("margin").value = 5;
+  $("gap").value = 3;
+
+  $("pagePreview").innerHTML = "";
+  $("previewInfo").textContent =
+    "Generate preview to see card placement and pages.";
+};
+</script>
+
+<!-- PART 2 END --><!-- ============================= -->
+<!-- CARD CURT PRO - PART 3 -->
+<!-- PRINT LAYOUT & PRINT SETTINGS -->
+<!-- ============================= -->
+
+<style>
+@media print {
+  @page {
+    margin:0;
+  }
+
+  #printOutput {
+    display:block!important;
+  }
+
+  .print-page {
+    box-sizing:border-box;
+    position:relative;
+    overflow:hidden;
+    background:white;
+    page-break-after:always;
+    break-after:page;
+  }
+
+  .print-page:last-child {
+    page-break-after:auto;
+    break-after:auto;
+  }
+
+  .print-card {
+    position:absolute;
+    object-fit:fill;
+    display:block;
+  }
+
+  body.print-mono .print-card {
+    filter:grayscale(100%);
+  }
+}
+</style>
+
+<div class="modal" id="printModal">
+  <div class="modal-box">
+    <h2>🖨️ Print Settings</h2>
+    <p class="note">
+      Apni printing requirements select karo.
+      Final printer options Chrome aur printer driver ke hisaab se available honge.
+    </p>
+
+    <label>Printer</label>
+    <select id="printerName">
+      <option value="default">System Default Printer</option>
+    </select>
+
+    <label>Colour Mode</label>
+    <select id="printColor">
+      <option value="color">Colour</option>
+      <option value="mono">Black & White</option>
+    </select>
+
+    <label>Paper Type / Media</label>
+    <select id="mediaType">
+      <option>Plain Paper</option>
+      <option>Glossy Photo Paper</option>
+      <option>Premium Glossy Photo Paper</option>
+      <option>Semi-Gloss Photo Paper</option>
+      <option>Matte Photo Paper</option>
+      <option>Premium Matte Paper</option>
+      <option>Luster Photo Paper</option>
+      <option>Satin Photo Paper</option>
+      <option>Photo Paper</option>
+      <option>High-Gloss Photo Paper</option>
+      <option>Cardstock</option>
+      <option>Heavyweight Paper</option>
+      <option>Bond Paper</option>
+      <option>Presentation Paper</option>
+      <option>Label Paper</option>
+      <option>Envelope</option>
+      <option>Recycled Paper</option>
+      <option>Fine Art Paper</option>
+      <option>HP Premium Plus Photo Paper</option>
+      <option>HP Everyday Photo Paper</option>
+    </select>
+
+    <label>Print Quality</label>
+    <select id="printQuality">
+      <option>Draft</option>
+      <option selected>Normal</option>
+      <option>High</option>
+      <option>Best</option>
+    </select>
+
+    <label>Print Sides</label>
+    <select id="duplex">
+      <option value="simplex">One-sided</option>
+      <option value="long">Two-sided - Flip on long edge</option>
+      <option value="short">Two-sided - Flip on short edge</option>
+    </select>
+
+    <label>Borderless</label>
+    <select id="borderless">
+      <option value="no">Off</option>
+      <option value="yes">On (if supported)</option>
+    </select>
+
+    <label>Paper Tray</label>
+    <select id="paperTray">
+      <option>Automatic Selection</option>
+      <option>Main Tray</option>
+      <option>Rear Tray</option>
+      <option>Photo Tray</option>
+      <option>Manual Feed</option>
+    </select>
+
+    <label>Pages Per Sheet</label>
+    <select id="pagesPerSheet">
+      <option value="1">1</option>
+      <option value="2">2</option>
+      <option value="4">4</option>
+      <option value="6">6</option>
+      <option value="9">9</option>
+      <option value="16">16</option>
+    </select>
+
+    <label>Print Scale</label>
+    <select id="printScale">
+      <option value="100">100% - Actual Size</option>
+      <option value="95">95%</option>
+      <option value="90">90%</option>
+      <option value="85">85%</option>
+      <option value="fit">Fit to Page</option>
+    </select>
+
+    <label>Print Margins</label>
+    <select id="printMargins">
+      <option value="0">No Margin</option>
+      <option value="5" selected>5 mm</option>
+      <option value="10">10 mm</option>
+      <option value="15">15 mm</option>
+    </select>
+
+    <label>Custom Copies</label>
+    <input type="number" id="printCopies" value="1" min="1" max="100">
+
+    <p class="note">
+      Note: Media type, tray, quality, duplex, borderless aur printer
+      selection ke actual controls browser/OS/printer driver par depend
+      karte hain. In settings ko printer dialog mein dobara confirm karo.
+    </p>
+
+    <div class="actions">
+      <button class="secondary" id="cancelPrint">Cancel</button>
+      <button class="success" id="continuePrint">Continue to Printer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let generatedPages = [];
+let printStyleElement = null;
+
+function getPaperDimensions() {
+  const size = $("paperSize").value;
+
+  const sizes = {
+    A3:[297,420],
+    A4:[210,297],
+    A5:[148,210],
+    A6:[105,148],
+    Letter:[215.9,279.4],
+    Legal:[215.9,355.6]
+  };
+
+  let dimensions;
+
+  if (size === "Custom") {
+    dimensions = [
+      Number($("customWidth").value),
+      Number($("customHeight").value)
+    ];
+  } else {
+    dimensions = sizes[size];
+  }
+
+  if (!dimensions ||
+      dimensions.some(n => !Number.isFinite(n) || n <= 0)) {
+    throw new Error("Invalid paper dimensions.");
+  }
+
+  if ($("orientation").value === "landscape") {
+    dimensions = [dimensions[1],dimensions[0]];
+  }
+
+  return dimensions;
+}
+
+function makeCroppedImage() {
+ function makeBackCroppedImage() {
+  if (!backImage) return null;
+
+  const sx = Math.round(crop.x * backImage.naturalWidth);
+  const sy = Math.round(crop.y * backImage.naturalHeight);
+
+  const sw = Math.round(crop.w * backImage.naturalWidth);
+  const sh = Math.round(crop.h * backImage.naturalHeight);
+
+  if (sw < 1 || sh < 1) {
+    throw new Error("Back photo crop invalid hai.");
+  }
+
+  const canvas = document.createElement("canvas");
+  canvas.width = sw;
+  canvas.height = sh;
+
+  canvas.getContext("2d").drawImage(
+    backImage,
+    sx, sy, sw, sh,
+    0, 0, sw, sh
+  );
+
+  return canvas.toDataURL("image/png");
+} 
+  const canvas = getCropCanvas();
+
+  if (!canvas) {
+    throw new Error("Pehle photo select karo.");
+  }
+
+  return canvas.toDataURL("image/png");
+}
+
+function generatePages() {
+  if (!currentImage) {
+    showMessage("Pehle Front photo upload karo.");
+    return;
+  }
+
+  const width = Number($("cardWidth").value);
+  const height = Number($("cardHeight").value);
+  const copies = Number($("copies").value);
+  const margin = Number($("margin").value);
+  const gap = Number($("gap").value);
+
+  if (![width,height,copies,margin,gap].every(Number.isFinite) ||
+      width <= 0 || height <= 0 ||
+      copies < 1 || copies > 500 ||
+      margin < 0 || gap < 0) {
+    showMessage("Card settings check karo.");
+    return;
+  }
+
+  let paper;
+
+  try {
+    paper = getPaperDimensions();
+  } catch(error) {
+    showMessage(error.message);
+    return;
+  }
+
+  const paperWidth = paper[0];
+  const paperHeight = paper[1];
+
+  const usableWidth = paperWidth - 2 * margin;
+  const usableHeight = paperHeight - 2 * margin;
+
+  const columns = Math.floor(
+    (usableWidth + gap) / (width + gap)
+  );
+
+  const rows = Math.floor(
+    (usableHeight + gap) / (height + gap)
+  );
+
+  const perPage = columns * rows;
+
+  if (columns < 1 || rows < 1 || perPage < 1) {
+    showMessage("Is paper par card fit nahi ho raha. Size ya margin badlo.");
+    return;
+  }
+
+  let frontImage;
+  let backImageData = null;
+
+  try {
+    frontImage = makeCroppedImage();
+
+    if (backImage) {
+      backImageData = makeBackCroppedImage();
+    }
+  } catch(error) {
+    showMessage(error.message);
+    return;
+  }
+
+  generatedPages = [];
+
+  let remaining = copies;
+  let sheetNumber = 1;
+
+  while (remaining > 0) {
+    const count = Math.min(perPage, remaining);
+    const cards = [];
+
+    for (let i = 0; i < count; i++) {
+      const row = Math.floor(i / columns);
+      const column = i % columns;
+
+      cards.push({
+        x: margin + column * (width + gap),
+        y: margin + row * (height + gap),
+        width: width,
+        height: height
+      });
+    }
+
+    generatedPages.push({
+      width: paperWidth,
+      height: paperHeight,
+      image: frontImage,
+      cards: cards,
+      side: "Front",
+      sheetNumber: sheetNumber
+    });
+
+    if (backImageData) {
+      generatedPages.push({
+        width: paperWidth,
+        height: paperHeight,
+        image: backImageData,
+        cards: cards,
+        side: "Back",
+        sheetNumber: sheetNumber
+      });
+    }
+
+    remaining -= count;
+    sheetNumber++;
+  }
+
+  renderPagePreview();
+
+  $("previewInfo").textContent =
+    generatedPages.length + " print page(s) | " +
+    copies + " ID cards | " +
+    (backImageData ? "Front + Back" : "Front only") +
+    " | " + columns + " columns × " + rows + " rows per sheet";
+}
+
+function renderPagePreview() {
+  const container = $("pagePreview");
+  container.innerHTML = "";
+
+  generatedPages.forEach((page,index) => {
+    const paper = document.createElement("div");
+    paper.className = "paper";
+
+    const ratio = page.width/page.height;
+
+    paper.style.aspectRatio = ratio;
+    paper.style.minHeight = "0";
+
+    const inner = document.createElement("div");
+    inner.className = "paper-inner";
+
+    inner.style.position = "relative";
+    inner.style.width = "100%";
+    inner.style.height = "100%";
+    inner.style.aspectRatio = ratio;
+
+    page.cards.forEach(card => {
+      const img = document.createElement("img");
+      img.src = page.image;
+      img.className = "paper-card";
+
+      img.style.position = "absolute";
+      img.style.left = (card.x/page.width*100)+"%";
+      img.style.top = (card.y/page.height*100)+"%";
+      img.style.width = (card.width/page.width*100)+"%";
+      img.style.height = (card.height/page.height*100)+"%";
+
+      inner.appendChild(img);
+    });
+
+    paper.appendChild(inner);
+
+    const caption = document.createElement("div");
+    caption.textContent =
+  "Page " + (index + 1) +
+  " - " + (page.side || "Front") +
+  (page.sheetNumber ? " (Sheet " + page.sheetNumber + ")" : "");
+    caption.style.marginTop = "8px";
+    caption.style.fontSize = "12px";
+
+    const wrapper = document.createElement("div");
+    wrapper.appendChild(paper);
+    wrapper.appendChild(caption);
+
+    container.appendChild(wrapper);
+  });
+}
+
+$("makePreview").onclick = () => {
+  try {
+    generatePages();
+  } catch(error) {
+    console.error(error);
+    showMessage(error.message || "Preview generate nahi hua.");
+  }
+};
+
+$("openPrintSettings").onclick = () => {
+  if (!generatedPages.length) {
+    generatePages();
+  }
+
+  if (generatedPages.length) {
+    $("printModal").style.display = "flex";
+    $("printCopies").value = 1;
+  }
+};
+
+$("cancelPrint").onclick = () => {
+  $("printModal").style.display = "none";
+};
+
+$("printModal").addEventListener("click",event => {
+  if (event.target === $("printModal")) {
+    $("printModal").style.display = "none";
+  }
+});
+
+function buildPrintOutput() {
+  const output = $("printOutput");
+  output.innerHTML = "";
+
+  const printCopies = Math.max(
+    1,Math.min(100,Number($("printCopies").value)||1)
+  );
+
+  const pagesPerSheet = Number($("pagesPerSheet").value)||1;
+  const scaleValue = $("printScale").value;
+  const printMargin = Number($("printMargins").value)||0;
+
+  const scale = scaleValue === "fit" ? 1 : Number(scaleValue)/100;
+
+  const selectedColor = $("printColor").value;
+
+  document.body.classList.toggle(
+    "print-mono",
+    selectedColor === "mono"
+  );
+
+  const dimensions = getPaperDimensions();
+
+  const pageWidth = dimensions[0];
+  const pageHeight = dimensions[1];
+
+  let allPages = [];
+
+  for (let copy=0;copy<printCopies;copy++) {
+    generatedPages.forEach(page => {
+      allPages.push(page);
+    });
+  }
+
+  const groups = [];
+
+  for (let i=0;i<allPages.length;i+=pagesPerSheet) {
+    groups.push(allPages.slice(i,i+pagesPerSheet));
+  }
+
+  groups.forEach(group => {
+    const sheet = document.createElement("div");
+    sheet.className = "print-page";
+
+    sheet.style.width = pageWidth+"mm";
+    sheet.style.height = pageHeight+"mm";
+
+    const cols = Math.ceil(Math.sqrt(pagesPerSheet));
+    const rows = Math.ceil(pagesPerSheet/cols);
+
+    group.forEach((page,index) => {
+      const cell = document.createElement("div");
+
+      cell.style.position = "absolute";
+      cell.style.overflow = "hidden";
+
+      const col = index%cols;
+      const row = Math.floor(index/cols);
+
+      cell.style.left = (col*100/cols)+"%";
+      cell.style.top = (row*100/rows)+"%";
+      cell.style.width = (100/cols)+"%";
+      cell.style.height = (100/rows)+"%";
+
+      const inner = document.createElement("div");
+
+      inner.style.position = "absolute";
+      inner.style.left = printMargin+"mm";
+      inner.style.top = printMargin+"mm";
+      inner.style.transform = "scale("+scale+")";
+      inner.style.transformOrigin = "top left";
+      inner.style.width =
+        (page.width-printMargin*2)+"mm";
+      inner.style.height =
+        (page.height-printMargin*2)+"mm";
+
+      page.cards.forEach(card => {
+        const img = document.createElement("img");
+        img.src = page.image;
+        img.className = "print-card";
+
+        img.style.left =
+          (card.x-printMargin)+"mm";
+        img.style.top =
+          (card.y-printMargin)+"mm";
+        img.style.width = card.width+"mm";
+        img.style.height = card.height+"mm";
+
+        inner.appendChild(img);
+      });
+
+      cell.appendChild(inner);
+      sheet.appendChild(cell);
+    });
+
+    output.appendChild(sheet);
+  });
+}
+
+$("continuePrint").onclick = () => {
+  if (!generatedPages.length) {
+    showMessage("Pehle preview generate karo.");
+    return;
+  }
+
+  buildPrintOutput();
+
+  $("printModal").style.display = "none";
+
+  setTimeout(() => {
+    window.print();
+  },300);
+};
+
+window.addEventListener("afterprint",() => {
+  $("printOutput").innerHTML = "";
+  document.body.classList.remove("print-mono");
+});
+
+$("paperSize").addEventListener("change",() => {
+  const custom = $("paperSize").value === "Custom";
+
+  $("customWidth").disabled = !custom;
+  $("customHeight").disabled = !custom;
+});
+
+$("customWidth").disabled = true;
+$("customHeight").disabled = true;
+
+</script>
+
+</body>
+</html>
