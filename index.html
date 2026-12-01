@@ -373,6 +373,14 @@ $('sv').onchange=()=>sfx('coin');
 addEventListener('pointerdown',ac);addEventListener('keydown',ac);
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 ui();
+document.addEventListener("click", async () => {
+  try {
+    await document.documentElement.requestFullscreen();
+    await screen.orientation.lock("landscape");
+  } catch (e) {
+    console.log("Landscape lock not supported");
+  }
+}, { once: true });
 </script>
 
 <script>
