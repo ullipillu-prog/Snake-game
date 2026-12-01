@@ -373,16 +373,12 @@ $('sv').onchange=()=>sfx('coin');
 addEventListener('pointerdown',ac);addEventListener('keydown',ac);
 document.addEventListener('visibilitychange',()=>{if(AC)document.hidden?AC.suspend():AC.resume()});
 ui();
-</script><script>
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./service-worker.js");
   });
 }
-</script><script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js");
-  });
-}
-</script>/body></html>
+</script>
+</body>
+</html>
