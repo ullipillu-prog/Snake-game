@@ -1,1 +1,18 @@
-
+{
+  "name": "Snake Game",
+  "short_name": "Snake",
+  "description": "Snake 3D Game",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1b14",
+  "theme_color": "#0d1b14",
+  "icons": [
+    {
+      "src": "./file_0000000045d882079ee89250478702c0.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
