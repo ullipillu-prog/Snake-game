@@ -5,12 +5,13 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0d1b14",
   "theme_color": "#0d1b14",
   "icons": [
     {
       "src": "./file_0000000045d882079ee89250478702c0.png",
-      "sizes": "512x512",
+      "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any"
     }
